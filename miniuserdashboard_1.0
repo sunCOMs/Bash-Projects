@@ -1,0 +1,160 @@
+#!/bin/bash
+fail=0
+append=0
+while true
+do
+    if [ ! -f cornixuser/cornixcreds.txt ]
+    then
+        echo "------CORNIX DASHBOARD------" 
+        read -p "Create Username: " uname
+        read -p "Create Password: " pass
+        echo "User Successfully Created"
+        mkdir cornixuser
+        cd cornixuser
+        touch cornixcreds.txt
+        cd ..
+        append=$(($append + 1)) 
+        cred="$append. Username: $uname, Password: $pass" 
+        echo $cred >> cornixuser/cornixcreds.txt
+    fi
+
+    c="cornixuser/cornixcreds.txt"
+
+    
+    if [ -f cornixuser/cornixcreds.txt ]
+    then
+        echo "------LOGIN------"
+        read -p "Enter Username: " uname
+        read -sp "Enter Password: " pass
+        echo ""
+        if [ -z "$uname" ] || [ -z "$pass" ] ||  [ -z "$uname" ] && [ -z "$pass" ] 
+        then
+            fail=$(( $fail +1))
+            echo "Invalid Credential, You didn't entered anything, Try Again"
+        elif grep -q "$uname" $c && grep -q "$uname" $c
+        then
+            echo ""
+            echo "Login Successful"
+            while grep -q "$uname" $c && grep -q "$uname" $c
+            do
+                echo "------OPTIONS------"
+                echo "1. Menu"
+                echo "2. Register User"
+                echo "3. Show all Users"
+                echo "4. Delete User"
+                echo "5. Exit"
+                read -p "Enter option to Enter: " option
+                
+                while [ $option -eq 1 ]
+                do
+                    echo "------MENU OPTION------"
+                    echo "1. Show Date "
+                    echo "2. Show files"
+                    echo "3. Show current Directory"
+                    echo "4. Back"
+                    read -p "Enter the Option to Perform: " opt
+                    enter1="True"
+                    if [ $opt -eq 1 ] && [ "$enter1" = "True" ]
+                    then
+                        echo "DATE: $(date)"
+                        echo ""
+                    elif [ $opt -eq 2 ]
+                    then
+                        echo "Show Files: "
+                        ls
+                        echo ""
+                    elif [ $opt -eq 3 ]
+                    then
+                        echo "CURRENT WORKING DIRECTORY: $(pwd)"
+                        echo ""
+                    elif [ $opt -eq 4 ]
+                    then
+                        echo "........."
+                        sleep 0.5
+                        enter1="False"
+                        break
+                    else
+                        echo"Invalid Option"
+                    fi
+                done
+
+                if [ $option = 2 ]
+                then
+                    echo "------USER REGISTRATION------"
+                    read -p "Enter the username for new user: " name
+                    read -p "Create a password for new user: " passwd
+                    if [ -f cornixuser/cornixcreds.txt ]
+                    then
+                        append=$(($append + 1))
+                        if [ $append -le 10 ] && [ $append -ge 1 ]
+                        then 
+                            cred="$append. Username: $name, Password: $passwd" 
+                            echo $cred >> cornixuser/cornixcreds.txt
+                            echo "User $name created successfully"
+                            continue
+                        else
+                            echo "Only 10 users are allowed."
+                            continue
+                        fi
+                    else
+                        echo "cornixuser/cornixcreds.txt not available."
+                    fi
+                fi
+
+                if [ $option = 3 ]
+                then
+                    echo "------All Users-------"
+                    cat cornixuser/cornixcreds.txt
+                    echo ""
+                fi
+
+                if [ $option = 4 ]
+                then
+                    if [ -e cornixuser/cornixcreds.txt ]
+                    then    
+                        echo "------DELETE USER------"
+                        read -p "Enter the Username of the user to delete: " dname
+                        read -p "Enter the Password: " dpass
+                        if [ -z "$dname" ] || [ -z "$dass" ] ||  [ -z "$dname" ] && [ -z "$dpass" ] 
+                        then
+                            echo "No user specified to delete"
+                        elif grep -Fq "$dname" cornixuser/cornixcreds.txt && grep -Fq "$dpass" cornixuser/cornixcreds.txt
+                        then
+                            delet="Username: $dname, Password: $dpass"
+                            sed -i "/$delet$/d" cornixuser/cornixcreds.txt
+                            echo "User $dname sucessfully deleted"
+                        else
+                            echo "Invalid Credenrials"
+                            continue
+                        fi
+                    else
+                        echo "There is an error in cornixuser/cornixcreds.txt"
+                    fi
+                fi
+
+                if [ $option -eq 5 ]
+                then
+                    echo "Exiting...."
+                    sleep 1
+                    exit 0
+                fi
+
+            done
+        
+        else
+            fail=$(( $fail +1))
+            echo "Invalid Credential, Try Again"
+        fi
+
+        if [ $fail -ge 3 ]
+        then
+            echo "Failed to login, Invalid Attempts"
+            exit 3
+        elif [ $fail -lt 0 ]
+        then
+            echo "This is in appropriate.."
+            rm -r cornixuser
+        fi
+        
+    fi 
+done
